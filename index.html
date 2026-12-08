@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Virtual Fisika XII — TP 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="css">
+/* VOICE everyday classroom lab tool: calm, exact, readable on a projector
+   IDEA a PhET-style lab bench: white stage, blue control panels, brown wooden bench and copper wire, black instruments
+   PICTURE the live apparatus of each praktikum, animated, with real numeric readings and a gridded oscilloscope
+   COLOUR white ground, ink #111418, blue #1d4ed8 for controls and traces, brown #7a4a21 / copper #b8692e for bench, wire and data marks
+   TYPE Red Hat Display + Red Hat Text
+   LAYOUT laptop: stage left, controls right, then scope + data, then chart + analysis; phone: stage, controls, instruments stacked */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111418;--mute:#4b5563;--line:#d9dee7;--soft:#f4f7fc;--blue:#1d4ed8;--blueD:#0f2f6b;--blueL:#e7efff;--brown:#7a4a21;--copper:#b8692e;--tan:#f6eee4}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+button,select,input{font-family:inherit}
+.bar{background:#111418;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px max(16px,3vw)}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand svg{flex:none}
+.brand h1{font-size:20px}
+.brand p{margin:0;font-size:13px;color:#c5cfe0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:10px;border:1px solid #2c323c;background:#1c2129;color:#eef2f8;font-weight:600;font-size:15px;cursor:pointer}
+.tab .n{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#2c323c;font-weight:700}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue)}
+.tab[aria-selected=true] .n{background:#fff;color:var(--blue)}
+.tab.locked{color:#9aa4b5}
+.tab.locked[aria-selected=true]{color:#fff}
+.tab .lk{display:none}
+.tab.locked .lk{display:block}
+.tbtn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #5b6372;background:transparent;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.bar.guru{background:#3b2414}
+.bar.guru .tab{background:#4d3020;border-color:#6b4424}
+.bar.guru .tab .n{background:#6b4424}
+.bar.guru .tab[aria-selected=true]{background:#f6eee4;border-color:#f6eee4;color:#3b2414}
+.bar.guru .tab[aria-selected=true] .n{background:#7a4a21;color:#fff}
+.peek{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.peek div{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}
+.peek b{display:block;font:800 17px "Red Hat Display",system-ui,sans-serif}
+.peek span{font-size:14px;font-weight:700}
+.peek .on{color:var(--blue)}
+.peek .off{color:var(--brown)}
+.peekh{margin:24px 0 0;font-weight:700}
+@media(max-width:700px){.peek{grid-template-columns:minmax(0,1fr)}}
+.rolebadge{background:#f6eee4;color:#3b2414;font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.roles{max-width:980px;margin:20px auto 10px}
+.rolehead h2{font-size:clamp(30px,4vw,44px)}
+.rolegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.rolecard{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:22px;border-radius:16px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink);font:inherit;min-height:250px}
+.rolecard.siswa{border-top:8px solid var(--blue)}
+.rolecard.guru{border-top:8px solid var(--brown);background:var(--tan)}
+.rolecard:hover{border-color:var(--blue)}
+.rolecard.guru:hover{border-color:var(--brown)}
+.rolecard .rt{font:800 28px "Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em}
+.rolecard .rd{color:var(--mute)}
+.rolecard .go{margin-top:auto;font-weight:700;color:var(--blue)}
+.rolecard.guru .go{color:var(--brown)}
+.auth{max-width:540px;margin:20px auto 0;border-top:8px solid var(--brown)}
+.tpanel{background:var(--tan);border:1px solid #e3cfb7;border-radius:16px;padding:16px 18px;margin-bottom:18px}
+.tph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:start}
+.tph h2{font-size:clamp(24px,3vw,30px);color:#3b2414}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.tile{display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid #e3cfb7;border-radius:12px;padding:12px 14px;cursor:pointer}
+.tile .tn{font-size:13px;color:var(--mute);font-weight:700}
+.tile .tt{font:800 20px "Red Hat Display",system-ui,sans-serif}
+.tile .tm{font-size:14px;color:var(--mute)}
+.tile .st{font-size:14px;font-weight:700;margin-top:6px}
+.tile .st.on{color:var(--blue)}
+.tile .st.off{color:var(--brown)}
+.tile .tg{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.tile .tg input{width:24px;height:24px;accent-color:var(--blue)}
+@media(max-width:700px){.rolegrid,.tgrid{grid-template-columns:minmax(0,1fr)}.rolecard{min-height:0}}
+.count{font-size:13px;color:#c5cfe0;white-space:nowrap}
+:focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:18px max(16px,3vw) 40px}
+.note{background:var(--tan);border:1px solid #e6d5c1;color:#5a3616;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:15px}
+.labhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 16px;margin-bottom:12px}
+.labhead h2{font-size:clamp(26px,3.2vw,34px)}
+.sub{margin:4px 0 0;color:var(--mute)}
+.pill{background:var(--blueL);color:var(--blueD);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.work{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
+.stage{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.fig{position:relative;min-height:400px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.panel h3{font-size:17px;margin-bottom:2px}
+.ctl{margin:8px 0}
+.ctl label,.ctl .lbl{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:600}
+.ctl output{color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:#c9d4e8}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 1px var(--blue)}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:#c9d4e8}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--blue);border:3px solid #fff}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px;margin-top:4px}
+.seg button{min-height:40px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.lcds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.lcd{background:#111418;border-radius:10px;padding:7px 10px}
+.lcd span{display:block;font-size:13px;color:#aeb9cc}
+.lcd b{font:700 19px "Red Hat Display",sans-serif;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lcd small{font-size:13px;color:#aeb9cc;font-weight:600}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.cardh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;margin-bottom:8px}
+.cardh h3{font-size:18px}
+.scale{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.scopefig{min-height:250px;border-radius:10px;overflow:hidden;background:#0b0f14}
+.chartfig{min-height:280px}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.brn{background:var(--brown);border-color:var(--brown);color:#fff}
+.btn:hover{border-color:var(--blue)}
+select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;color:var(--ink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{background:var(--blueL);color:var(--blueD);font-weight:700}
+td.empty{text-align:center;color:var(--mute);white-space:normal;padding:18px 8px}
+.eq{background:var(--blueL);border-radius:10px;padding:10px 12px;font-size:15px;margin-top:10px}
+.eq b{color:var(--blueD)}
+.warn{color:#8a3b12}
+.q{margin:6px 0 0;padding-left:20px}
+.q li{margin:5px 0}
+.lockview{max-width:620px;margin:40px auto;text-align:center;border:1px solid var(--line);border-radius:16px;padding:32px 22px;background:#fff}
+.lockview h2{font-size:clamp(24px,3vw,30px);margin:14px 0 8px}
+.lockview p{color:var(--mute);margin:0}
+.dlg{background:#fff;border-radius:16px;max-width:500px;width:100%;padding:18px 20px;border-top:6px solid var(--blue);max-height:92vh;overflow:auto}
+.dlgh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.dlgh h2{font-size:22px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+.sw input{width:24px;height:24px;accent-color:var(--blue);flex:none}
+.status{font-size:15px;min-height:22px;margin:8px 0 0;color:var(--blueD);font-weight:600}
+.fld{display:block;margin:10px 0 4px;font-weight:600;font-size:15px}
+input[type=password]{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;color:var(--ink)}
+input[type=password]:focus{border-color:var(--blue)}
+.chg{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.chg summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 28px;color:var(--mute);font-size:13px}
+@media(min-width:901px){.work .stage{position:sticky;top:12px;height:min(620px,calc(100vh - 24px))}}
+@media(max-width:900px){.work,.row2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{min-height:320px}.brand p{display:none}.tab{padding:0 10px;font-size:14px}.scopefig{min-height:210px}.chartfig{min-height:240px}table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+</head>
+<body>
+<template id="ui">
+<header class="bar">
+  <div class="brand">
+    <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="9" fill="#1d4ed8"></rect><path d="M5 19c3-9 6-9 9 0s6 9 9 0 6-9 9 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"></path><rect x="4" y="29" width="30" height="4" rx="2" fill="#b8692e"></rect></svg>
+    <div><h1>Lab Virtual Fisika XII</h1><p>TP 3 · Generator, transformator &amp; transmisi daya</p></div>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Praktikum">
+    <button class="tab" role="tab" data-tab="1"><span class="n">1</span><span>Generator</span><svg class="lk" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="7" width="11" height="8" rx="2" fill="currentColor"></rect><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></button>
+    <button class="tab" role="tab" data-tab="2"><span class="n">2</span><span>Transformator</span><svg class="lk" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="7" width="11" height="8" rx="2" fill="currentColor"></rect><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></button>
+    <button class="tab" role="tab" data-tab="3"><span class="n">3</span><span>Transmisi daya</span><svg class="lk" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="7" width="11" height="8" rx="2" fill="currentColor"></rect><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></button>
+  </nav>
+  <span class="count" id="count"></span>
+  <span class="rolebadge" id="roleBadge" hidden="">Mode guru</span>
+  <button class="tbtn" id="roleBtn" hidden="">Ganti peran</button>
+</header>
+<main>
+  <section class="roles" id="roleScreen" hidden="">
+    <div class="rolehead"><h2>Masuk ke Lab Virtual</h2><p class="sub">Pilih peranmu. Siswa mengerjakan praktikum yang sudah dibuka guru; guru menentukan praktikum mana yang terbuka.</p></div>
+    <div class="rolegrid" id="roleChoices">
+      <button class="rolecard siswa" id="pickSiswa">
+        <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#e7efff"></circle><path d="M22 14h12M24 14v12l-9 15a3 3 0 0 0 2.6 4.5h20.8A3 3 0 0 0 41 41l-9-15V14" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round"></path><path d="M18.5 36h19" stroke="#1d4ed8" stroke-width="3"></path></svg>
+        <span class="rt">Saya siswa</span>
+        <span class="rd">Kerjakan praktikum yang sudah dibuka guru: atur alat, catat data, dan temukan persamaannya dari grafik.</span>
+        <span class="go">Masuk sebagai siswa →</span>
+      </button>
+      <button class="rolecard guru" id="pickGuru">
+        <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#ffffff"></circle><rect x="17" y="25" width="22" height="17" rx="4" fill="#7a4a21"></rect><path d="M21.5 25v-4a6.5 6.5 0 0 1 13 0v4" fill="none" stroke="#3b2414" stroke-width="3.5"></path><circle cx="28" cy="33" r="2.6" fill="#fff"></circle></svg>
+        <span class="rt">Saya guru</span>
+        <span class="rd">Buka atau kunci praktikum untuk seluruh siswa per pertemuan. Perlu kata sandi guru.</span>
+        <span class="go">Masuk sebagai guru →</span>
+      </button>
+    </div>
+    <p class="peekh" id="peekh">Praktikum yang dibuka guru saat ini</p>
+    <div class="peek" id="peek"></div>
+    <div class="card auth" id="auth" hidden="">
+      <div class="cardh"><h3>Masuk sebagai guru</h3><button class="btn" id="authBack">Kembali</button></div>
+      <p id="mWait">Memeriksa akses akun…</p>
+      <div id="mStudent" hidden=""><p>Mode guru hanya bisa dibuka dari akun pemilik halaman ini di claude.ai.</p><p class="hint">Kalau kamu siswa, tekan Kembali lalu pilih <b>Saya siswa</b>.</p></div>
+      <form id="mLogin" hidden="">
+        <p style="margin-top:0">Masukkan kata sandi guru. Kata sandi bisa diganti setelah masuk, di Panel kendali guru.</p>
+        <label class="fld" for="pwIn">Kata sandi guru</label><input type="password" id="pwIn" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:400"><input type="checkbox" id="pwShow" style="width:auto;margin:0" onchange="document.getElementById('pwIn').type=this.checked?'text':'password'"> Tampilkan kata sandi</label>
+        <div class="btns" style="margin-top:12px"><button class="btn brn" type="submit">Masuk mode guru</button></div>
+        <p class="status" id="loginStatus" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="tpanel" id="tpanel" hidden="">
+    <div class="tph"><div><h2>Panel kendali guru</h2><p class="sub">Tentukan praktikum yang boleh dibuka siswa. Perubahan berlaku untuk semua siswa setelah kamu menekan Terapkan.</p></div><button class="btn" id="toSiswa">Keluar ke mode siswa</button></div>
+    <div class="tgrid">
+      <label class="tile"><span class="tn">Praktikum 1 · Pertemuan 1</span><span class="tt">Generator</span><span class="st" id="st1"></span><span class="tg"><input type="checkbox" id="m1">Buka untuk siswa</span></label>
+      <label class="tile"><span class="tn">Praktikum 2 · Pertemuan 2</span><span class="tt">Transformator</span><span class="st" id="st2"></span><span class="tg"><input type="checkbox" id="m2">Buka untuk siswa</span></label>
+      <label class="tile"><span class="tn">Praktikum 3 · Pertemuan 3</span><span class="tt">Transmisi daya</span><span class="st" id="st3"></span><span class="tg"><input type="checkbox" id="m3">Buka untuk siswa</span></label>
+    </div>
+    <div class="btns" style="margin-top:12px"><button class="btn" data-preset="1">Pertemuan 1 saja</button><button class="btn" data-preset="2">Pertemuan 1–2</button><button class="btn" data-preset="3">Semua</button><button class="btn" data-preset="0">Kunci semua</button><button class="btn pri" id="mApply">Terapkan ke semua siswa</button></div>
+    <p class="status" id="mStatus" role="status"></p>
+    <p class="hint" id="mNoArt" hidden="">Penyimpanan bersama tidak tersedia di tampilan ini. Buka halaman dari claude.ai dengan akun guru.</p><p class="note" id="mGh" hidden="" style="margin:12px 0 0"><b>Dibuka dari luar claude.ai (misalnya GitHub Pages).</b> Halaman statis tidak bisa menyimpan perubahan sendiri. Setiap kali kamu menekan <b>Terapkan ke semua siswa</b> atau menyimpan kata sandi baru, web mengunduh file <b>index.html</b> baru. Unggah file itu ke repositori GitHub untuk menggantikan index.html lama, lalu tunggu 1–2 menit.</p>
+    <p class="note" id="pwDefault" hidden="" style="margin:12px 0 0">Kamu masih memakai <b>kata sandi awal</b>. Ganti sekarang di bagian <b>Ganti kata sandi guru</b> di bawah agar hanya kamu yang tahu.</p>
+    <details class="chg" id="chgBox"><summary>Ganti kata sandi guru</summary>
+      <form id="mChange">
+        <label class="fld" for="pwN1">Kata sandi baru (minimal 6 karakter)</label><input type="password" id="pwN1" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <label class="fld" for="pwN2">Ulangi kata sandi baru</label><input type="password" id="pwN2" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <div class="btns" style="margin-top:12px"><button class="btn brn" type="submit">Simpan kata sandi baru</button></div>
+        <p class="status" id="chgStatus" role="status"></p>
+      </form>
+    </details>
+  </section>
+
+  <p class="note" id="ownerNote" hidden="">Praktikum ini masih <b>terkunci untuk siswa</b>. Kamu melihatnya dalam mode guru untuk persiapan.</p>
+
+  <section class="lockview" id="lockview" hidden="">
+    <svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="38" fill="#e7efff"></circle><rect x="22" y="34" width="32" height="24" rx="5" fill="#1d4ed8"></rect><path d="M29 34v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#0f2f6b" stroke-width="5"></path><circle cx="38" cy="45" r="3.5" fill="#fff"></circle></svg>
+    <h2 id="lockTitle">Praktikum masih dikunci guru</h2>
+    <p>Halaman ini akan terbuka otomatis begitu guru membuka praktikum tersebut. Sementara itu, kerjakan praktikum yang sudah terbuka.</p>
+  </section>
+
+  <!-- ===== PRAKTIKUM 1 ===== -->
+  <section class="lab" data-lab="1" hidden="">
+    <div class="labhead">
+      <div><h2>Praktikum 1 · Generator AC &amp; DC</h2><p class="sub">IKTP 3.1 · Temukan hubungan kecepatan putar, jumlah lilitan, dan kuat medan terhadap GGL maksimum.</p></div>
+      <span class="pill">Luas kumparan A = 0,010 m²</span>
+    </div>
+    <div class="work">
+      <div class="stage fig"><canvas id="g_stage" aria-label="Animasi generator: kumparan berputar di antara magnet"></canvas></div>
+      <aside class="panel">
+        <h3>Pengaturan</h3>
+        <div class="ctl"><label for="g_rpm">Kecepatan putar <output id="g_rpm_o"></output></label><input type="range" id="g_rpm" min="0" max="3000" step="30"></div>
+        <div class="ctl"><label for="g_N">Jumlah lilitan N <output id="g_N_o"></output></label><input type="range" id="g_N" min="10" max="500" step="10"></div>
+        <div class="ctl"><label for="g_B">Kuat medan B <output id="g_B_o"></output></label><input type="range" id="g_B" min="0.05" max="0.5" step="0.01"></div>
+        <div class="ctl"><span class="lbl">Jenis generator</span><div class="seg" id="g_mode"><button data-v="AC">AC · cincin geser</button><button data-v="DC">DC · komutator</button></div></div>
+        <div class="ctl"><span class="lbl">Kecepatan animasi</span><div class="seg" id="g_slow"><button data-v="0.02">Sangat lambat</button><button data-v="0.1">Lambat</button><button data-v="1">Nyata</button></div></div>
+        <div class="lcds">
+          <div class="lcd"><span>GGL maksimum ε<sub>maks</sub></span><b id="g_emax"></b></div>
+          <div class="lcd"><span>Tegangan efektif V<sub>rms</sub></span><b id="g_vrms"></b></div>
+          <div class="lcd"><span>Frekuensi f</span><b id="g_f"></b></div>
+          <div class="lcd"><span>Periode T</span><b id="g_T"></b></div>
+        </div>
+        <div class="btns" style="margin-top:12px"><button class="btn play">Jeda animasi</button></div>
+      </aside>
+    </div>
+    <div class="row2">
+      <div class="card">
+        <div class="cardh"><h3>Osiloskop</h3><span class="scale" id="g_scale"></span></div>
+        <div class="fig scopefig"><canvas id="g_scope" aria-label="Grafik tegangan terhadap waktu"></canvas></div>
+        <p class="hint">Baca seperti osiloskop nyata: V<sub>maks</sub> = jumlah kotak tinggi puncak × V/div; T = jumlah kotak satu gelombang × waktu/div.</p>
+      </div>
+      <div class="card">
+        <div class="cardh"><h3>Tabel pengamatan</h3></div>
+        <div class="btns"><button class="btn pri" id="g_log">Catat data</button><button class="btn" id="g_undo">Hapus baris terakhir</button><button class="btn" id="g_clr">Kosongkan</button><button class="btn" id="g_copy">Salin tabel</button></div>
+        <div class="scroll"><table><thead><tr><th>No</th><th>f (Hz)</th><th>N</th><th>B (T)</th><th>ε<sub>maks</sub> (V)</th><th>V<sub>rms</sub> (V)</th></tr></thead><tbody id="g_tb"></tbody></table></div>
+        <p class="hint" id="g_msg">Ubah satu variabel saja tiap kali, lalu tekan <b>Catat data</b>.</p>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="card">
+        <div class="cardh"><h3>Grafik ε<sub>maks</sub> terhadap variabel</h3><select id="g_x" aria-label="Sumbu x"><option value="f">sumbu x: f (Hz)</option><option value="N">sumbu x: N</option><option value="B">sumbu x: B (T)</option></select></div>
+        <div class="fig chartfig"><canvas id="g_chart" aria-label="Grafik data generator"></canvas></div>
+        <div class="eq" id="g_eq">Catat minimal dua titik untuk melihat garis lurus terbaik dan persamaannya.</div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:18px">Analisis</h3>
+        <ol class="q">
+          <li>Dengan N dan B tetap, variasikan kecepatan putar 4–5 kali. Bagaimana bentuk grafik ε<sub>maks</sub> terhadap f?</li>
+          <li>Tentukan kemiringan garis k dan bandingkan dengan 2π·N·B·A. Berapa persen selisihnya?</li>
+          <li>Ulangi dengan sumbu x = N, lalu B. Tulis persamaan umum yang menghubungkan ε<sub>maks</sub> dengan N, B, A, dan f.</li>
+          <li>Pada osiloskop, bandingkan bentuk tegangan AC dan DC. Mengapa komutator membuat arus searah?</li>
+          <li>Hitung V<sub>rms</sub> dari V<sub>maks</sub> yang kamu baca di osiloskop, lalu cocokkan dengan panel.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PRAKTIKUM 2 ===== -->
+  <section class="lab" data-lab="2" hidden="">
+    <div class="labhead">
+      <div><h2>Praktikum 2 · Transformator</h2><p class="sub">IKTP 3.2 · 3.3 · 3.4 · Buktikan syarat induksi timbal balik dan temukan hubungan lilitan dengan tegangan.</p></div>
+      <span class="pill">Tegangan Vp dalam nilai efektif (rms)</span>
+    </div>
+    <div class="work">
+      <div class="stage fig"><canvas id="t_stage" aria-label="Animasi transformator dan fluks magnetik pada inti besi"></canvas></div>
+      <aside class="panel">
+        <h3>Pengaturan</h3>
+        <div class="ctl"><span class="lbl">Sumber primer</span><div class="seg" id="t_src"><button data-v="AC">AC</button><button data-v="DC">DC · baterai</button></div></div>
+        <div class="ctl" id="t_swrow" hidden=""><button class="btn brn" id="t_sw" style="width:100%">Tutup saklar</button></div>
+        <div class="ctl"><label for="t_vp">Tegangan primer Vp <output id="t_vp_o"></output></label><input type="range" id="t_vp" min="2" max="240" step="1"></div>
+        <div class="ctl" id="t_frow"><label for="t_f">Frekuensi sumber f <output id="t_f_o"></output></label><input type="range" id="t_f" min="10" max="100" step="5"></div>
+        <div class="ctl"><label for="t_np">Lilitan primer Np <output id="t_np_o"></output></label><input type="range" id="t_np" min="100" max="2000" step="50"></div>
+        <div class="ctl"><label for="t_ns">Lilitan sekunder Ns <output id="t_ns_o"></output></label><input type="range" id="t_ns" min="50" max="2000" step="50"></div>
+        <div class="ctl"><label for="t_r">Hambatan beban R <output id="t_r_o"></output></label><input type="range" id="t_r" min="2" max="100" step="1"></div>
+        <div class="ctl"><label for="t_eff">Efisiensi η <output id="t_eff_o"></output></label><input type="range" id="t_eff" min="60" max="100" step="1"></div>
+        <div class="lcds">
+          <div class="lcd"><span>Tegangan sekunder Vs</span><b id="t_vs"></b></div>
+          <div class="lcd"><span>Jenis trafo</span><b id="t_type"></b></div>
+          <div class="lcd"><span>Arus sekunder Is</span><b id="t_is"></b></div>
+          <div class="lcd"><span>Arus primer Ip</span><b id="t_ip"></b></div>
+          <div class="lcd"><span>Daya sekunder Ps</span><b id="t_ps"></b></div>
+          <div class="lcd"><span>Daya primer Pp</span><b id="t_pp"></b></div>
+        </div>
+        <div class="btns" style="margin-top:12px"><button class="btn play">Jeda animasi</button></div>
+      </aside>
+    </div>
+    <div class="row2">
+      <div class="card">
+        <div class="cardh"><h3>Osiloskop dua kanal</h3><span class="scale" id="t_scale"></span></div>
+        <div class="fig scopefig"><canvas id="t_scope" aria-label="Grafik Vp dan Vs terhadap waktu"></canvas></div>
+        <p class="hint">Kanal biru = Vp, kanal cokelat = Vs. Baca V<sub>maks</sub> dan T dari kotak, lalu buktikan V<sub>rms</sub> = V<sub>maks</sub>/√2 dan f = 1/T.</p>
+      </div>
+      <div class="card">
+        <div class="cardh"><h3>Tabel pengamatan</h3></div>
+        <div class="btns"><button class="btn pri" id="t_log">Catat data</button><button class="btn" id="t_undo">Hapus baris terakhir</button><button class="btn" id="t_clr">Kosongkan</button><button class="btn" id="t_copy">Salin tabel</button></div>
+        <div class="scroll"><table><thead><tr><th>No</th><th>Np</th><th>Ns</th><th>Ns/Np</th><th>Vp (V)</th><th>Vs (V)</th><th>Vs/Vp</th><th>Is (A)</th><th>Ip (A)</th></tr></thead><tbody id="t_tb"></tbody></table></div>
+        <p class="hint" id="t_msg">Pakai sumber AC, ubah Ns atau Np, lalu tekan <b>Catat data</b>.</p>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="card">
+        <div class="cardh"><h3>Grafik Vs/Vp terhadap Ns/Np</h3></div>
+        <div class="fig chartfig"><canvas id="t_chart" aria-label="Grafik rasio tegangan terhadap rasio lilitan"></canvas></div>
+        <div class="eq" id="t_eq">Catat minimal dua titik dengan rasio lilitan berbeda.</div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:18px">Analisis</h3>
+        <ol class="q">
+          <li>Pilih sumber DC dan tekan <b>Tutup saklar</b>. Kapan jarum voltmeter sekunder bergerak, dan mengapa kemudian kembali ke nol?</li>
+          <li>Dengan sumber AC, catat minimal lima pasangan Np:Ns. Berapa kemiringan grafik Vs/Vp terhadap Ns/Np?</li>
+          <li>Tuliskan persamaan transformator dari datamu. Kapan trafo disebut step-up dan kapan step-down?</li>
+          <li>Turunkan η menjadi 80%. Apa yang berubah pada Ip dan Pp? Ke mana selisih dayanya?</li>
+          <li>Ubah frekuensi sumber dan baca periode dari osiloskop. Buktikan f = 1/T.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PRAKTIKUM 3 ===== -->
+  <section class="lab" data-lab="3" hidden="">
+    <div class="labhead">
+      <div><h2>Praktikum 3 · Transmisi daya jarak jauh</h2><p class="sub">IKTP 3.5 · Selidiki pengaruh tegangan transmisi terhadap arus kabel, rugi daya, dan efisiensi.</p></div>
+      <span class="pill">Model: kabel resistif satu fasa</span>
+    </div>
+    <div class="work">
+      <div class="stage fig"><canvas id="x_stage" aria-label="Animasi jaringan transmisi dari PLTA ke kota"></canvas></div>
+      <aside class="panel">
+        <h3>Pengaturan</h3>
+        <div class="ctl"><label for="x_p">Daya pembangkit P <output id="x_p_o"></output></label><input type="range" id="x_p" min="5" max="100" step="5"></div>
+        <div class="ctl"><label for="x_r">Hambatan total kabel R <output id="x_r_o"></output></label><input type="range" id="x_r" min="1" max="20" step="1"></div>
+        <div class="ctl"><label for="x_v">Tegangan transmisi V <output id="x_v_o"></output></label><input type="range" id="x_v" min="10" max="500" step="10"></div>
+        <div class="ctl"><span class="lbl">Pilihan cepat tegangan</span><div class="seg" id="x_pre"><button data-v="20">20 kV</button><button data-v="150">150 kV</button><button data-v="500">500 kV</button></div></div>
+        <div class="lcds">
+          <div class="lcd"><span>Arus kabel I</span><b id="x_i"></b></div>
+          <div class="lcd"><span>Rugi daya P<sub>loss</sub></span><b id="x_loss"></b></div>
+          <div class="lcd"><span>Daya diterima kota</span><b id="x_rec"></b></div>
+          <div class="lcd"><span>Efisiensi η</span><b id="x_eff"></b></div>
+        </div>
+        <div class="btns" style="margin-top:12px"><button class="btn play">Jeda animasi</button></div>
+      </aside>
+    </div>
+    <div class="row2">
+      <div class="card">
+        <div class="cardh"><h3>Tabel pengamatan</h3></div>
+        <div class="btns"><button class="btn pri" id="x_log">Catat data</button><button class="btn" id="x_undo">Hapus baris terakhir</button><button class="btn" id="x_clr">Kosongkan</button><button class="btn" id="x_copy">Salin tabel</button></div>
+        <div class="scroll"><table><thead><tr><th>No</th><th>V (kV)</th><th>I (A)</th><th>P<sub>loss</sub> (MW)</th><th>P<sub>terima</sub> (MW)</th><th>η (%)</th></tr></thead><tbody id="x_tb"></tbody></table></div>
+        <p class="hint" id="x_msg">P dan R tetap; ubah V saja, lalu tekan <b>Catat data</b>.</p>
+      </div>
+      <div class="card">
+        <div class="cardh"><h3>Grafik rugi daya</h3><select id="x_x" aria-label="Sumbu x"><option value="V">sumbu x: V (kV)</option><option value="inv">sumbu x: 1/V²</option></select></div>
+        <div class="fig chartfig"><canvas id="x_chart" aria-label="Grafik rugi daya terhadap tegangan"></canvas></div>
+        <div class="eq" id="x_eq">Catat beberapa tegangan berbeda. Pilih sumbu x = 1/V² untuk melihat garis lurus.</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3 style="font-size:18px">Analisis</h3>
+      <ol class="q">
+        <li>Catat data untuk 20, 150, dan 500 kV. Opsi mana yang paling efisien?</li>
+        <li>Saat V naik 25 kali (20 → 500 kV), menjadi berapa kali arus dan rugi dayanya? Cocokkan dengan tabel.</li>
+        <li>Mengapa grafik P<sub>loss</sub> terhadap V melengkung, tetapi terhadap 1/V² lurus? Tulis persamaan rugi daya dari kemiringannya.</li>
+        <li>Susun argumen Claim–Evidence–Reasoning: tegangan berapa yang kamu rekomendasikan untuk PLTA 50 MW sejauh 80 km?</li>
+      </ol>
+    </div>
+  </section>
+</main>
+<footer>Lab Virtual Fisika XII untuk TP 3. Nilai dihitung dari persamaan fisika ideal: ε = N·B·A·ω·sin ωt, Vs/Vp = Ns/Np, P<sub>loss</sub> = (P/V)²·R.</footer>
+
+</template>
+<div id="root"></div>
+<script type="application/json" id="state">{"open":{"1":true,"2":false,"3":false},"rev":7,"pw":null}</script>
+<script id="app">
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const K={ink:"#111418",mute:"#4b5563",line:"#d9dee7",blue:"#1d4ed8",blueD:"#0f2f6b",blueL:"#e7efff",brown:"#7a4a21",copper:"#b8692e",tan:"#f6eee4",wood:"#8a5a32",woodD:"#5f3c1f",lamp:"#ffd76a"};
+const FONT='"Red Hat Text", system-ui, sans-serif';
+const NAMES={1:"Generator",2:"Transformator",3:"Transmisi daya"};
+const STATE=(()=>{try{return JSON.parse($("#state").textContent)}catch(e){return {open:{1:true,2:false,3:false},rev:1}}})();
+const isOpen=i=>!!(STATE.open&&STATE.open[i]);
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TAU=Math.PI*2;
+let cur=1,isOwner=false,HOSTED=false,art=null,accessKnown=false,playing=!reduce;
+let teacherOK=false,pendingMsg="",role=null,fails=0,waitUntil=0;
+const DEFAULT_PW={"salt": "jawGtIbpsqb9K1pPB/ZoAA==", "it": 150000, "hash": "u+9bQh9/oBjwrtIURwEIwx+a+V7yVM2y3TrZG6BjY4s="};
+const hasPw=()=>!!(STATE.pw&&STATE.pw.hash&&STATE.pw.salt);
+const pwRec=()=>hasPw()?STATE.pw:DEFAULT_PW;
+const curOpen=()=>({1:isOpen(1),2:isOpen(2),3:isOpen(3)});
+const b64=buf=>btoa(String.fromCharCode.apply(null,Array.from(new Uint8Array(buf))));
+const unb64=t=>Uint8Array.from(atob(t),ch=>ch.charCodeAt(0));
+const cryptoOK=()=>!!(window.crypto&&crypto.subtle&&crypto.getRandomValues);
+async function derive(pass,salt,it){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:unb64(salt),iterations:it,hash:"SHA-256"},key,256);return b64(bits)}
+async function makePw(pass){const salt=b64(crypto.getRandomValues(new Uint8Array(16)).buffer),it=150000;return {salt,it,hash:await derive(pass,salt,it)}}
+
+/* ---------- numbers ---------- */
+function nf(x,d){if(!isFinite(x))return "—";const a=Math.abs(x);if(x!==0&&a<1e-3)return x.toExponential(2).replace(".",",");return x.toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function auto(x){const a=Math.abs(x);return nf(x,a>=100?0:a>=10?1:a>=1?2:3)}
+function nice125(x){if(!(x>0))return 1;const e=Math.floor(Math.log10(x)),b=Math.pow(10,e);for(const m of [1,2,5,10]){if(m*b>=x*0.999)return m*b}return 10*b}
+function niceCeil(x){return nice125(x)}
+function regress(p){const n=p.length;if(n<2)return null;let sx=0,sy=0,sxx=0,sxy=0,syy=0;for(const q of p){sx+=q.x;sy+=q.y;sxx+=q.x*q.x;sxy+=q.x*q.y;syy+=q.y*q.y}const d=n*sxx-sx*sx;if(Math.abs(d)<1e-30)return null;const m=(n*sxy-sx*sy)/d;let c=(sy-m*sx)/n;if(Math.abs(c)<1e-9*Math.max(1e-12,Math.abs(sy/n)))c=0;const my=sy/n;let st=0,se=0;for(const q of p){st+=(q.y-my)**2;se+=(q.y-(m*q.x+c))**2}return {m,c,r2:st>0?1-se/st:1}}
+function varies(rows,k){if(!rows.length)return false;const v0=rows[0][k];return rows.some(r=>Math.abs(r[k]-v0)>1e-9*Math.max(1,Math.abs(v0)))}
+
+/* ---------- canvas helpers ---------- */
+function fitc(cv){const p=cv.parentElement;const W=Math.max(1,Math.round(p.clientWidth)),H=Math.max(1,Math.round(p.clientHeight));const d=window.devicePixelRatio||1;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);return {c,W,H}}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath()}
+function txt(c,t,x,y,o){o=o||{};c.font=(o.w||600)+" "+(o.s||13)+"px "+FONT;c.textAlign=o.a||"left";c.textBaseline=o.b||"middle";if(o.halo!==false){c.lineJoin="round";c.lineWidth=4;c.strokeStyle=o.hc||"#fff";c.strokeText(t,x,y)}c.fillStyle=o.col||K.ink;c.fillText(t,x,y)}
+function mix(a,b,t){const pa=[1,3,5].map(i=>parseInt(a.substr(i,2),16)),pb=[1,3,5].map(i=>parseInt(b.substr(i,2),16));return "rgb("+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t)).join(",")+")"}
+function bench(c,W,H,y){const g=c.createLinearGradient(0,y,0,H);g.addColorStop(0,K.wood);g.addColorStop(1,K.woodD);c.fillStyle=g;c.fillRect(0,y,W,H-y);c.fillStyle="#b07d4c";c.fillRect(0,y,W,3);c.strokeStyle="rgba(40,20,5,.18)";c.lineWidth=1;for(let k=1;k<5;k++){const yy=y+k*(H-y)/5;c.beginPath();c.moveTo(0,yy);c.bezierCurveTo(W*.3,yy-3,W*.6,yy+3,W,yy-1);c.stroke()}}
+function meter(c,x,y,w,val,range,title){const h=w;rr(c,x+3,y+4,w,h,9);c.fillStyle="rgba(0,0,0,.18)";c.fill();rr(c,x,y,w,h,9);c.fillStyle="#16191f";c.fill();const fx=x+6,fy=y+6,fw=w-12,fh=w*.5;rr(c,fx,fy,fw,fh,5);c.fillStyle="#fbfaf6";c.fill();const cx=x+w/2,cy=fy+fh*.96,R=fh*.78;c.strokeStyle=K.ink;c.lineWidth=1;for(let i=-5;i<=5;i++){const a=(-90+i*11)*Math.PI/180,r1=R*(i%5===0?.78:.86);c.beginPath();c.moveTo(cx+r1*Math.cos(a),cy+r1*Math.sin(a));c.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));c.stroke()}c.strokeStyle=K.blue;c.lineWidth=2;c.beginPath();c.arc(cx,cy,R,(-90-55)*Math.PI/180,(-90+55)*Math.PI/180);c.stroke();const fr=Math.max(-1.08,Math.min(1.08,range>0?val/range:0)),a=(-90+fr*55)*Math.PI/180;c.strokeStyle="#b3261e";c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+R*.95*Math.cos(a),cy+R*.95*Math.sin(a));c.stroke();c.fillStyle=K.brown;c.beginPath();c.arc(cx,cy,3.5,0,TAU);c.fill();const b0=fy+fh;txt(c,title,x+w/2,b0+(y+h-b0)*.36,{s:13,a:"center",halo:false,col:"#fff"});txt(c,"±"+auto(range)+" V",x+w/2,b0+(y+h-b0)*.74,{s:13,a:"center",halo:false,col:"#aeb9cc"})}
+function lamp(c,x,y,r,b){b=Math.max(0,Math.min(1,b));if(b>.03){const g=c.createRadialGradient(x,y,r*.4,x,y,r*3.4);g.addColorStop(0,"rgba(255,214,102,"+(.6*b)+")");g.addColorStop(1,"rgba(255,214,102,0)");c.fillStyle=g;c.beginPath();c.arc(x,y,r*3.4,0,TAU);c.fill()}const bg=c.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r);bg.addColorStop(0,b>.03?mix("#fff4cf","#ffffff",1-b):"#f5f7fb");bg.addColorStop(1,b>.03?mix("#e3e7ee","#f2b93b",b):"#d5dbe5");c.fillStyle=bg;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.strokeStyle="#8d96a5";c.lineWidth=1.5;c.stroke();c.strokeStyle=b>.03?mix("#9aa3af","#a0521d",b):"#9aa3af";c.lineWidth=1.6;c.beginPath();c.moveTo(x-r*.4,y+r*.25);c.lineTo(x-r*.2,y-r*.25);c.lineTo(x,y+r*.25);c.lineTo(x+r*.2,y-r*.25);c.lineTo(x+r*.4,y+r*.25);c.stroke();c.fillStyle="#7b8494";rr(c,x-r*.55,y+r*.85,r*1.1,r*.55,3);c.fill();c.fillStyle="#16191f";rr(c,x-r*.8,y+r*1.38,r*1.6,r*.5,3);c.fill()}
+function wire(c,pts,col){c.strokeStyle=col||"#16191f";c.lineWidth=2.4;c.lineJoin="round";c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+
+/* ---------- oscilloscope & chart ---------- */
+function scopeDraw(cv,traces,vdiv,tdiv,sweep){const {c,W,H}=fitc(cv);c.fillStyle="#0b0f14";c.fillRect(0,0,W,H);const nx=10,ny=8,gx=W/nx,gy=H/ny;c.strokeStyle="#1d2733";c.lineWidth=1;for(let i=1;i<nx;i++){c.beginPath();c.moveTo(i*gx,0);c.lineTo(i*gx,H);c.stroke()}for(let j=1;j<ny;j++){c.beginPath();c.moveTo(0,j*gy);c.lineTo(W,j*gy);c.stroke()}c.strokeStyle="#3a4a60";c.beginPath();c.moveTo(0,H/2);c.lineTo(W,H/2);c.moveTo(W/2,0);c.lineTo(W/2,H);c.stroke();for(let i=0;i<=nx*5;i++){c.beginPath();c.moveTo(i*gx/5,H/2-3);c.lineTo(i*gx/5,H/2+3);c.stroke()}
+  for(const tr of traces){const ys=[];for(let px=0;px<=W;px+=2){const t=px/W*nx*tdiv;let v=tr.fn(t,px/W);ys.push(Math.max(-4,Math.min(H+4,H/2-v/vdiv*gy)))}for(const pass of [[6,.22],[2.2,1]]){c.strokeStyle=tr.col;c.globalAlpha=pass[1];c.lineWidth=pass[0];c.beginPath();ys.forEach((y,i)=>i?c.lineTo(i*2,y):c.moveTo(0,y));c.stroke()}c.globalAlpha=1;if(sweep!=null){const i=Math.min(ys.length-1,Math.round(sweep*W/2));c.fillStyle="#fff";c.beginPath();c.arc(i*2,ys[i],3.2,0,TAU);c.fill()}}}
+function chartDraw(cv,pts,o){const {c,W,H}=fitc(cv);c.fillStyle="#fff";c.fillRect(0,0,W,H);const m={l:60,r:16,t:16,b:46};if(!pts.length){txt(c,"Belum ada data. Atur variabel, lalu tekan Catat data.",W/2,H/2,{a:"center",col:K.mute,s:14,halo:false});return}
+  let x1=Math.max(...pts.map(p=>p.x)),y1=Math.max(...pts.map(p=>p.y));if(!(x1>0))x1=1;if(!(y1>0))y1=1;const nt=W<520?3:5;const sx=nice125(x1/nt),sy=nice125(y1/4);x1=Math.ceil(x1*1.04/sx)*sx;y1=Math.ceil(y1*1.06/sy)*sy;const X=v=>m.l+v/x1*(W-m.l-m.r),Y=v=>H-m.b-v/y1*(H-m.t-m.b);
+  c.lineWidth=1;c.strokeStyle="#e8ecf2";const fmtT=(v,s)=>s<1e-3?v.toExponential(1).replace(".",","):nf(v,s>=1?0:Math.min(3,Math.ceil(-Math.log10(s))));for(let v=0;v<=y1+1e-12;v+=sy){c.beginPath();c.moveTo(m.l,Y(v));c.lineTo(W-m.r,Y(v));c.stroke();txt(c,fmtT(v,sy),m.l-8,Y(v),{a:"right",col:K.mute,halo:false})}for(let v=0;v<=x1+1e-12;v+=sx){txt(c,fmtT(v,sx),X(v),H-m.b+14,{a:"center",col:K.mute,halo:false})}c.strokeStyle=K.ink;c.lineWidth=1.4;c.beginPath();c.moveTo(m.l,m.t);c.lineTo(m.l,H-m.b);c.lineTo(W-m.r,H-m.b);c.stroke();txt(c,o.xl,(m.l+W-m.r)/2,H-10,{a:"center",w:700,halo:false});c.save();c.translate(14,(m.t+H-m.b)/2);c.rotate(-Math.PI/2);txt(c,o.yl,0,0,{a:"center",w:700,halo:false});c.restore();
+  if(o.fit){c.strokeStyle=K.blue;c.lineWidth=2.5;c.beginPath();c.moveTo(X(0),Y(Math.max(0,o.fit.c)));const xe=x1,ye=o.fit.m*xe+o.fit.c;c.lineTo(X(xe),Y(Math.min(y1,ye)));c.save();c.beginPath();c.rect(m.l,m.t,W-m.l-m.r,H-m.t-m.b);c.clip();c.beginPath();c.moveTo(X(0),Y(o.fit.c));c.lineTo(X(xe),Y(ye));c.stroke();c.restore()}
+  for(const p of pts){c.fillStyle=K.brown;c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(X(p.x),Y(p.y),5.5,0,TAU);c.fill();c.stroke()}}
+
+/* ---------- table helpers ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function renderRows(tb,rows,cols,n){if(!rows.length){tb.innerHTML='<tr><td class="empty" colspan="'+n+'">Belum ada data tercatat.</td></tr>';return}tb.innerHTML=rows.map((r,i)=>"<tr><td>"+(i+1)+"</td>"+cols.map(f=>"<td>"+esc(f(r))+"</td>").join("")+"</tr>").join("")}
+function copyTable(btn,head,rows,cols){const tsv=[["No"].concat(head).join("\t")].concat(rows.map((r,i)=>[i+1].concat(cols.map(f=>f(r))).join("\t"))).join("\n");const done=t=>{const o=btn.textContent;btn.textContent=t;setTimeout(()=>btn.textContent=o,1600)};try{navigator.clipboard.writeText(tsv).then(()=>done("Tersalin"),()=>done("Gagal menyalin"))}catch(e){done("Gagal menyalin")}}
+function seg(el,val,on){$$("button",el).forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===String(val)));b.onclick=()=>{on(b.dataset.v);seg(el,b.dataset.v,on)}})}
+function bind(id,obj,key,show){const el=$("#"+id),o=$("#"+id+"_o");el.value=obj[key];const upd=()=>{obj[key]=+el.value;o.textContent=show(obj[key]);changed()};el.addEventListener("input",upd);o.textContent=show(obj[key])}
+
+/* ---------- state ---------- */
+const G={rpm:600,N:100,B:0.2,mode:"AC",slow:0.1,xk:"f",data:[],th:0,sw:0};
+const T={src:"AC",vp:12,f:50,np:400,ns:100,r:10,eff:100,sw:false,data:[],ph:0,phi:0,vsI:0,roll:[],swp:0};
+const X={p:50,r:8,v:150,xk:"V",data:[],flow:0};
+const A_COIL=0.010;
+function collect(){const pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,o[k]]));return {tab:cur,g:pick(G,["rpm","N","B","mode","slow","xk","data"]),t:pick(T,["src","vp","f","np","ns","r","eff","data"]),x:pick(X,["p","r","v","xk","data"])}}
+let saveT=null;function changed(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem("tp3lab_v2",JSON.stringify(collect()))}catch(e){}},400);refresh()}
+function restore(s){if(!s||typeof s!=="object")return;if(s.g)Object.assign(G,s.g);if(s.t)Object.assign(T,s.t);if(s.x)Object.assign(X,s.x);if(s.tab)cur=+s.tab;T.sw=false}
+
+/* ---------- physics ---------- */
+const gV=()=>{const f=G.rpm/60,w=TAU*f,em=G.N*G.B*A_COIL*w;return {f,w,em,vr:em/Math.SQRT2,T:f>0?1/f:Infinity}};
+const tV=()=>{const ratio=T.ns/T.np;if(T.src==="AC"){const vs=T.vp*ratio,is=vs/T.r,ps=vs*is,pp=ps/(T.eff/100),ip=pp/T.vp;return {ac:true,ratio,vs,is,ps,pp,ip}}return {ac:false,ratio,vs:0,is:0,ps:0,pp:NaN,ip:NaN}};
+const xV=()=>{const P=X.p*1e6,V=X.v*1e3,I=P/V,loss=I*I*X.r,rec=Math.max(0,P-loss),eff=rec/P*100;return {P,V,I,loss,rec,eff,ok:loss<P}};
+const ttype=r=>r>1?"Step-up":r<1?"Step-down":"1 : 1";
+
+/* ---------- readouts ---------- */
+function refresh(){const g=gV();$("#g_emax").innerHTML=esc(auto(g.em))+" <small>V</small>";$("#g_vrms").innerHTML=esc(auto(g.vr))+" <small>V</small>";$("#g_f").innerHTML=esc(nf(g.f,2))+" <small>Hz</small>";$("#g_T").innerHTML=(g.f>0?esc(nf(g.T*1000,1)):"∞")+" <small>ms</small>";
+  const t=tV();$("#t_vs").innerHTML=esc(t.ac?auto(t.vs):"0")+" <small>V</small>";$("#t_type").textContent=ttype(t.ratio);$("#t_is").innerHTML=esc(t.ac?auto(t.is):"0")+" <small>A</small>";$("#t_ip").innerHTML=(t.ac?esc(auto(t.ip)):"—")+" <small>A</small>";$("#t_ps").innerHTML=(t.ac?esc(auto(t.ps)):"0")+" <small>W</small>";$("#t_pp").innerHTML=(t.ac?esc(auto(t.pp)):"—")+" <small>W</small>";$("#t_frow").hidden=!t.ac;$("#t_swrow").hidden=t.ac;$("#t_sw").textContent=T.sw?"Buka saklar":"Tutup saklar";
+  const x=xV();$("#x_i").innerHTML=esc(nf(x.I,0))+" <small>A</small>";$("#x_loss").innerHTML=esc(x.ok?auto(x.loss/1e6):"≥ "+nf(X.p,0))+" <small>MW</small>";$("#x_rec").innerHTML=esc(auto(x.rec/1e6))+" <small>MW</small>";$("#x_eff").innerHTML=esc(nf(x.eff,x.eff>99?2:1))+" <small>%</small>"}
+
+/* ---------- tables & charts ---------- */
+const gCols=[r=>nf(r.f,2),r=>String(r.N),r=>nf(r.B,2),r=>auto(r.em),r=>auto(r.vr)];
+const tCols=[r=>String(r.np),r=>String(r.ns),r=>nf(r.ratio,3),r=>auto(r.vp),r=>auto(r.vs),r=>nf(r.vs/r.vp,3),r=>auto(r.is),r=>auto(r.ip)];
+const xCols=[r=>String(r.v),r=>nf(r.I,0),r=>auto(r.loss/1e6),r=>auto(r.rec/1e6),r=>nf(r.eff,2)];
+function gChart(){renderRows($("#g_tb"),G.data,gCols,6);const k=G.xk,lab={f:"f (Hz)",N:"N (lilitan)",B:"B (T)"}[k];const pts=G.data.map(r=>({x:r[k],y:r.em}));const fit=regress(pts);chartDraw($("#g_chart"),pts,{xl:lab,yl:"ε maks (V)",fit});const eq=$("#g_eq");if(pts.length<2){eq.textContent="Catat minimal dua titik untuk melihat garis lurus terbaik dan persamaannya.";return}if(!fit){eq.textContent="Nilai sumbu x semua sama. Variasikan "+lab+" agar garis bisa dihitung.";return}
+  const others={f:["N","B"],N:["f","B"],B:["f","N"]}[k].filter(o=>varies(G.data,o));const r0=G.data[0];const th={f:TAU*r0.N*r0.B*A_COIL,N:TAU*r0.f*r0.B*A_COIL,B:TAU*r0.f*r0.N*A_COIL}[k];const thTxt={f:"2π·N·B·A",N:"2π·f·B·A",B:"2π·f·N·A"}[k];
+  let h="Persamaan grafik: <b>ε<sub>maks</sub> = "+esc(nf(fit.m,3))+"·"+esc(k)+" "+(fit.c<0?"− ":"+ ")+esc(nf(Math.abs(fit.c),2))+"</b> (R² = "+esc(nf(fit.r2,3))+").";if(others.length)h+=' <span class="warn">Variabel '+esc(others.join(" dan "))+" ikut berubah antarbaris; jaga tetap agar kemiringan bermakna.</span>";else h+=" Teori "+thTxt+" = "+esc(nf(th,3))+" → selisih "+esc(nf(Math.abs(fit.m-th)/th*100,1))+"%.";eq.innerHTML=h}
+function tChart(){renderRows($("#t_tb"),T.data,tCols,9);const pts=T.data.map(r=>({x:r.ratio,y:r.vs/r.vp}));const fit=regress(pts);chartDraw($("#t_chart"),pts,{xl:"Ns/Np",yl:"Vs/Vp",fit});const eq=$("#t_eq");if(pts.length<2){eq.textContent="Catat minimal dua titik dengan rasio lilitan berbeda.";return}if(!fit){eq.textContent="Semua rasio lilitan sama. Ubah Ns atau Np lalu catat lagi.";return}eq.innerHTML="Persamaan grafik: <b>Vs/Vp = "+esc(nf(fit.m,3))+"·(Ns/Np) "+(fit.c<0?"− ":"+ ")+esc(nf(Math.abs(fit.c),3))+"</b> (R² = "+esc(nf(fit.r2,3))+"). Kemiringan ≈ 1 dan titik potong ≈ 0 berarti <b>Vs/Vp = Ns/Np</b>."}
+function xChart(){renderRows($("#x_tb"),X.data,xCols,6);const inv=X.xk==="inv";const pts=X.data.map(r=>({x:inv?1e4/(r.v*r.v):r.v,y:r.loss/1e6}));const fit=inv?regress(pts):null;chartDraw($("#x_chart"),pts,{xl:inv?"1/V² (×10⁻⁴ kV⁻²)":"V (kV)",yl:"P loss (MW)",fit});const eq=$("#x_eq");if(pts.length<2){eq.textContent="Catat beberapa tegangan berbeda. Pilih sumbu x = 1/V² untuk melihat garis lurus.";return}
+  if(!inv){eq.innerHTML="Grafik <b>melengkung turun</b>: saat V naik 2×, P<sub>loss</sub> turun 4×. Ganti sumbu x ke 1/V² untuk mengujinya sebagai garis lurus.";return}if(!fit){eq.textContent="Variasikan tegangan V agar garis bisa dihitung.";return}const mixd=varies(X.data,"p")||varies(X.data,"r");const r0=X.data[0];const th=r0.p*r0.p*r0.r/1e4;let h="Persamaan grafik: <b>P<sub>loss</sub> = "+esc(nf(fit.m,3))+"·(10⁴/V²) "+(fit.c<0?"− ":"+ ")+esc(nf(Math.abs(fit.c),3))+"</b> (R² = "+esc(nf(fit.r2,3))+"). Garis lurus membuktikan <b>P<sub>loss</sub> ∝ 1/V²</b>.";h+=mixd?' <span class="warn">P atau R ikut berubah antarbaris; jaga tetap.</span>':" Teori P²R/10⁴ = "+esc(nf(th,3))+" (P dalam MW, R dalam Ω).";eq.innerHTML=h}
+
+/* ---------- stages ---------- */
+function drawGen(dt){const cv=$("#g_stage");if(!cv.offsetParent)return;const {c,W,H}=fitc(cv);const g=gV();G.th=(G.th+TAU*g.f*G.slow*dt)%TAU;const s=Math.sin(G.th),inst=G.mode==="AC"?g.em*s:g.em*Math.abs(s);
+  c.fillStyle="#fff";c.fillRect(0,0,W,H);const by=H*.84;bench(c,W,H,by);
+  const mh=H*.36,cx=W*.36,cy=Math.max(H*.40,78+mh/2),mw=Math.max(26,Math.min(70,W*.08)),gap=Math.min(W*.24,220);
+  // field lines
+  for(let k=-2;k<=2;k++){const y=cy+k*mh*.19;c.strokeStyle="rgba(29,78,216,.45)";c.lineWidth=1.4;c.setLineDash([7,6]);c.beginPath();c.moveTo(cx-gap,y);c.lineTo(cx+gap,y);c.stroke();c.setLineDash([]);const ax=cx-gap*.62;c.fillStyle="rgba(29,78,216,.6)";c.beginPath();c.moveTo(ax+6,y);c.lineTo(ax-3,y-4);c.lineTo(ax-3,y+4);c.fill()}
+  // magnets
+  const mag=(x,col,lab)=>{rr(c,x+4,cy-mh/2+5,mw,mh,8);c.fillStyle="rgba(0,0,0,.15)";c.fill();const gr=c.createLinearGradient(x,0,x+mw,0);gr.addColorStop(0,col);gr.addColorStop(1,mix(col,"#000000",.25));rr(c,x,cy-mh/2,mw,mh,8);c.fillStyle=gr;c.fill();c.fillStyle="rgba(255,255,255,.25)";c.fillRect(x+4,cy-mh/2+4,3,mh-8);txt(c,lab,x+mw/2,cy,{a:"center",s:22,w:800,halo:false,col:"#fff"})};
+  mag(cx-gap-mw,K.blueD,"U");mag(cx+gap,K.brown,"S");
+  txt(c,"Medan B →",cx-gap*.55,cy-mh/2-12,{a:"center",col:K.blue});
+  // coil
+  const cw=Math.min(gap*.78,150),ch=mh*.74,hw=cw*s,front=Math.cos(G.th)>=0;const nS=Math.max(1,Math.min(8,Math.round(G.N/60)));
+  c.fillStyle="rgba(184,105,46,"+(0.10+0.16*Math.abs(s))+")";c.fillRect(cx-Math.abs(hw),cy-ch/2,Math.abs(hw)*2,ch);
+  for(let k=0;k<nS;k++){const o=k*2.2;c.strokeStyle=front?K.copper:"#8c4f22";c.lineWidth=2.4;c.beginPath();c.rect(cx-Math.abs(hw)-o*Math.abs(s),cy-ch/2-o,Math.max(1,(Math.abs(hw)+o*Math.abs(s))*2),ch+o*2);c.stroke()}
+  // axle, turbine, rings
+  const top=cy-ch/2-18,ry=by-46;c.strokeStyle="#4b5563";c.lineWidth=5;c.beginPath();c.moveTo(cx,top-26);c.lineTo(cx,ry+22);c.stroke();
+  for(let k=0;k<4;k++){const a=G.th+k*Math.PI/2,bx=Math.cos(a)*34;c.fillStyle=Math.sin(a)>0?"#2f3b52":"#56627a";c.beginPath();c.ellipse(cx+bx/2,top-26,Math.abs(bx)/2+2,7,0,0,TAU);c.fill()}
+  c.fillStyle="#16191f";c.beginPath();c.arc(cx,top-26,5,0,TAU);c.fill();txt(c,"Kincir",cx+44,top-26,{col:K.mute});
+  if(G.mode==="AC"){for(const yy of [ry,ry+16]){c.strokeStyle=K.copper;c.lineWidth=5;c.beginPath();c.ellipse(cx,yy,15,5,0,0,TAU);c.stroke()}}
+  else{const a0=G.th;for(let k=0;k<2;k++){c.strokeStyle=k?K.copper:"#d08a4f";c.lineWidth=6;c.beginPath();c.ellipse(cx,ry+8,15,5,0,a0+k*Math.PI+.25,a0+(k+1)*Math.PI-.25);c.stroke()}}
+  const bL=[cx-26,G.mode==="AC"?ry:ry+8],bR=[cx+26,G.mode==="AC"?ry+16:ry+8];c.fillStyle="#16191f";c.fillRect(bL[0]-6,bL[1]-5,9,10);c.fillRect(bR[0]-3,bR[1]-5,9,10);
+  txt(c,G.mode==="AC"?"Cincin geser":(W<520?"Komutator":"Komutator (cincin belah)"),cx+34,ry-12,{col:K.mute});
+  // lamp + meter
+  const mw2=Math.max(84,Math.min(130,W*.17)),mx=W-mw2-12,mtop=by-mw2-4;const lr=Math.max(12,Math.min(20,W*.025));const lx=Math.min(mx-lr*2.4,cx+gap+mw+lr*2.2);const ly=by-lr*1.9-2;
+  wire(c,[[bR[0]+6,bR[1]],[lx-lr*.8,bR[1]],[lx-lr*.8,ly+lr*1.6]]);wire(c,[[bL[0]-6,bL[1]],[bL[0]-24,bL[1]],[bL[0]-24,by-8],[lx+lr*.8,by-8],[lx+lr*.8,ly+lr*1.6]]);wire(c,[[lx+lr*.8,by-14],[mx,by-14]],K.blueD);
+  lamp(c,lx,ly,lr,Math.abs(inst)/60);meter(c,mx,mtop,mw2,inst,niceCeil(Math.max(g.em*1.05,1)),"Voltmeter");
+  // angle info
+  txt(c,"θ = "+nf(G.th*180/Math.PI,0)+"°",W-14,22,{a:"right",col:K.ink,w:700});txt(c,"ε = "+auto(inst)+" V",W-14,42,{a:"right",col:K.blue,w:700});if(W>=520)txt(c,Math.abs(s)<.15?"Φ maksimum, ε ≈ 0":Math.abs(s)>.95?"Φ = 0, ε maksimum":"",W-14,62,{a:"right",col:K.brown});
+  txt(c,"N = "+G.N+" lilitan",cx,cy+ch/2+16,{a:"center",col:K.brown,w:700});
+  // scope
+  const sc=$("#g_scope");if(sc.offsetParent){const vd=nice125(Math.max(g.em,1e-3)/3),td=g.f>0?nice125(2.5*g.T/10):0.01;G.sw=(G.sw+dt*.45)%1;scopeDraw(sc,[{col:G.mode==="AC"?"#5b9bff":"#e0a36a",fn:t=>{const v=g.em*Math.sin(TAU*g.f*t);return G.mode==="AC"?v:Math.abs(v)}}],vd,td,G.sw);$("#g_scale").textContent="V/div: "+auto(vd)+" V · waktu/div: "+auto(td*1000)+" ms"}}
+
+function drawTrafo(dt){const cv=$("#t_stage");if(!cv.offsetParent)return;const {c,W,H}=fitc(cv);const t=tV();const tau=.35;
+  let vpI,vsI,phi;if(t.ac){T.ph=(T.ph+TAU*T.f*.04*dt)%TAU;vpI=T.vp*Math.SQRT2*Math.sin(T.ph);vsI=t.vs*Math.SQRT2*Math.sin(T.ph);phi=-Math.cos(T.ph)}else{const tgt=T.sw?1:0,prev=T.phi;T.phi+= (tgt-T.phi)*(1-Math.exp(-dt/tau));vpI=T.sw?T.vp:0;vsI=t.ratio*T.vp*(tgt-prev)*(dt>0?1:0)+(dt>0?0:T.vsI);if(dt>0)T.vsI=vsI;else vsI=T.vsI;phi=T.phi}
+  c.fillStyle="#fff";c.fillRect(0,0,W,H);const by=H*.86;bench(c,W,H,by);
+  const x0=W*.30,x1=W*.70,y0=H*.10,y1=H*.62,th=Math.max(16,Math.min(34,W*.045));const lc=x0+th/2,rcx=x1-th/2,ya=y0+th+10,yb=y1-th-10;
+  const n1=Math.max(2,Math.min(20,Math.round(T.np/100))),n2=Math.max(2,Math.min(20,Math.round(T.ns/100))),rx=th*.85+5;
+  const coil=(cx,n,half)=>{for(let k=0;k<n;k++){const y=n>1?ya+(yb-ya)*k/(n-1):(ya+yb)/2;c.strokeStyle=half?K.copper:"#7f4720";c.lineWidth=3;c.beginPath();c.ellipse(cx,y,rx,4.5,0,half?0:Math.PI,half?Math.PI:TAU);c.stroke()}};
+  coil(lc,n1,false);coil(rcx,n2,false);
+  c.save();c.beginPath();c.rect(x0,y0,x1-x0,y1-y0);c.rect(x0+th,y0+th,x1-x0-2*th,y1-y0-2*th);const cg=c.createLinearGradient(x0,y0,x1,y1);cg.addColorStop(0,"#565c66");cg.addColorStop(1,"#2a2e34");c.fillStyle=cg;c.fill("evenodd");c.clip("evenodd");c.strokeStyle="rgba(255,255,255,.10)";c.lineWidth=1;for(let y=y0;y<y1;y+=5){c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke()}c.restore();
+  // flux dots
+  const L=2*((x1-x0-th)+(y1-y0-th)),nd=18,sp=L/nd,pathPt=s=>{s=((s%L)+L)%L;const w=x1-x0-th,h=y1-y0-th,ox=x0+th/2,oy=y0+th/2;if(s<w)return [ox+s,oy];s-=w;if(s<h)return [ox+w,oy+s];s-=h;if(s<w)return [ox+w-s,oy+h];s-=w;return [ox,oy+h-s]};
+  for(let k=0;k<nd;k++){const p=pathPt(k*sp+phi*sp*.45);c.fillStyle="rgba(120,170,255,"+(.2+.8*Math.abs(phi))+")";c.beginPath();c.arc(p[0],p[1],3.6,0,TAU);c.fill()}
+  coil(lc,n1,true);coil(rcx,n2,true);
+  txt(c,"Inti besi berlapis · fluks Φ "+(t.ac?"berubah bolak-balik":(Math.abs(phi-(T.sw?1:0))<.02?(T.sw?"tetap (tidak berubah)":"nol"):"sedang berubah")),W/2,Math.max(14,y0-12),{a:"center",col:K.blueD,s:13});
+  txt(c,"Np = "+T.np,x0+th+10,y0+th+22,{col:K.brown,w:700});txt(c,"Ns = "+T.ns,x1-th-10,y1-th-22,{a:"right",col:K.brown,w:700});
+  // source
+  const sx=Math.max(34,W*.11),sy=(y0+y1)/2;wire(c,[[sx,sy-26],[sx,ya],[lc-rx,ya]]);wire(c,[[sx,sy+26],[sx,yb],[lc-rx,yb]]);
+  if(t.ac){c.fillStyle="#fff";c.strokeStyle=K.ink;c.lineWidth=2.5;c.beginPath();c.arc(sx,sy,24,0,TAU);c.fill();c.stroke();c.strokeStyle=K.blue;c.lineWidth=2.5;c.beginPath();for(let i=0;i<=20;i++){const xx=sx-14+i*1.4,yy=sy-8*Math.sin(i/20*TAU);i?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke();txt(c,"Sumber AC",sx,sy-38,{a:"center",col:K.ink})}
+  else{rr(c,sx-15,sy-26,30,52,5);c.fillStyle="#16191f";c.fill();c.fillStyle=K.copper;c.fillRect(sx-15,sy-26,30,10);txt(c,"+",sx,sy-21,{a:"center",col:"#fff",halo:false,w:800});txt(c,"Baterai",sx,sy-38,{a:"center"});const swx=(sx+lc-rx)/2;c.fillStyle="#fff";c.fillRect(swx-16,ya-6,32,12);c.strokeStyle=K.ink;c.lineWidth=3;c.beginPath();c.moveTo(swx-14,ya);c.lineTo(swx+(T.sw?14:8),ya-(T.sw?0:13));c.stroke();c.fillStyle=K.ink;c.beginPath();c.arc(swx-14,ya,3,0,TAU);c.arc(swx+14,ya,3,0,TAU);c.fill();txt(c,T.sw?"Saklar tertutup":"Saklar terbuka",swx,ya-22,{a:"center",col:K.brown})}
+  // secondary: lamp + meters
+  const lr=Math.max(12,Math.min(20,W*.024)),lx=Math.min(W-lr*3,x1+(W-x1)*.55),ly=y0+(y1-y0)*.42;wire(c,[[rcx+rx,ya],[lx-lr*.8,ya],[lx-lr*.8,ly+lr*1.5]]);wire(c,[[rcx+rx,yb],[lx+lr*.8,yb],[lx+lr*.8,ly+lr*1.5]]);
+  lamp(c,lx,ly,lr,Math.sqrt(Math.max(0,vsI*vsI/T.r)/10));
+  const mw=Math.max(84,Math.min(128,W*.17)),mt=by-mw-4;const rP=niceCeil(Math.max(T.vp*(t.ac?Math.SQRT2:1)*1.02,1)),rS=niceCeil(Math.max(t.ratio*T.vp*(t.ac?Math.SQRT2:1)*1.02,.5));
+  meter(c,10,mt,mw,vpI,rP,"V primer");meter(c,W-mw-10,mt,mw,vsI,rS,"V sekunder");
+  // scope
+  const sc=$("#t_scope");if(!sc.offsetParent)return;T.swp=(T.swp+dt*.45)%1;
+  if(t.ac){const pk=Math.max(T.vp,t.vs)*Math.SQRT2,vd=nice125(pk/3),td=nice125(2.5/T.f/10);scopeDraw(sc,[{col:"#5b9bff",fn:tt=>T.vp*Math.SQRT2*Math.sin(TAU*T.f*tt)},{col:"#e0a36a",fn:tt=>t.vs*Math.SQRT2*Math.sin(TAU*T.f*tt)}],vd,td,T.swp);$("#t_scale").textContent="V/div: "+auto(vd)+" V · waktu/div: "+auto(td*1000)+" ms"}
+  else{if(dt>0){T.roll.push([vpI,vsI]);if(T.roll.length>260)T.roll.shift()}const pk=Math.max(T.vp,t.ratio*T.vp),vd=nice125(pk/3),R=T.roll,n=R.length;scopeDraw(sc,[{col:"#5b9bff",fn:(tt,u)=>{const i=Math.floor(u*259)-(260-n);return i>=0&&i<n?R[i][0]:0}},{col:"#e0a36a",fn:(tt,u)=>{const i=Math.floor(u*259)-(260-n);return i>=0&&i<n?R[i][1]:0}}],vd,1,null);$("#t_scale").textContent="Mode DC (rekaman bergulir) · V/div: "+auto(vd)+" V"}}
+
+function drawTrans(dt){const cv=$("#x_stage");if(!cv.offsetParent)return;const {c,W,H}=fitc(cv);const x=xV();const hf=Math.min(1,x.loss/x.P);
+  const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#ffffff");sky.addColorStop(1,"#e6efff");c.fillStyle=sky;c.fillRect(0,0,W,H);const gy=H*.80;
+  c.fillStyle="#eadfce";c.beginPath();c.ellipse(W*.32,gy+8,W*.34,H*.14,0,Math.PI,TAU);c.fill();c.fillStyle="#e1d2bd";c.beginPath();c.ellipse(W*.78,gy+8,W*.30,H*.11,0,Math.PI,TAU);c.fill();
+  bench(c,W,H,gy);
+  // plant
+  const pw=Math.max(70,W*.16);c.fillStyle=K.blue;c.fillRect(0,gy-H*.26,pw*.42,H*.26);c.strokeStyle="rgba(255,255,255,.35)";c.lineWidth=1.5;for(let k=1;k<4;k++){c.beginPath();c.moveTo(4,gy-H*.26+k*H*.06);c.lineTo(pw*.38,gy-H*.26+k*H*.06);c.stroke()}
+  c.fillStyle="#9ca3af";c.beginPath();c.moveTo(pw*.36,gy-H*.30);c.lineTo(pw*.50,gy-H*.30);c.lineTo(pw*.66,gy);c.lineTo(pw*.30,gy);c.closePath();c.fill();c.fillStyle="#d1d5db";c.fillRect(pw*.36,gy-H*.30,pw*.14,4);
+  c.fillStyle="#eef1f6";c.fillRect(pw*.58,gy-H*.12,pw*.42,H*.12);c.strokeStyle=K.ink;c.lineWidth=1.5;c.strokeRect(pw*.58,gy-H*.12,pw*.42,H*.12);c.fillStyle=K.blueD;c.fillRect(pw*.56,gy-H*.135,pw*.46,H*.025);txt(c,"PLTA",pw*.45,gy+16,{a:"center",w:700,col:"#fff",halo:false});
+  // cabinets
+  const cab=(cx,lab,row)=>{const w=Math.max(22,W*.045),h=H*.13;c.fillStyle="#6b7280";c.fillRect(cx-w/2,gy-h,w,h);c.fillStyle=K.blueD;c.fillRect(cx-w/2,gy-h,w,5);c.strokeStyle="#4b5563";for(let k=1;k<4;k++){c.beginPath();c.moveTo(cx-w/2+3,gy-h+k*h/4);c.lineTo(cx+w/2-3,gy-h+k*h/4);c.stroke()}txt(c,lab,cx,gy+16+row*20,{a:"center",col:"#fff",halo:false,w:700});return [cx,gy-h]};
+  const up=cab(pw+W*.05,"Trafo naik",1),dn=cab(W*.79,"Trafo turun",1);
+  // towers
+  const tw=Math.max(16,W*.045),thh=H*.48,txs=[W*.37,W*.53,W*.68],tops=[];for(const tx of txs){const top=gy-thh,arm=top+thh*.08;c.strokeStyle=K.ink;c.lineWidth=1.6;c.beginPath();c.moveTo(tx-tw/2,gy);c.lineTo(tx-tw*.12,top);c.lineTo(tx+tw*.12,top);c.lineTo(tx+tw/2,gy);c.stroke();c.lineWidth=1;c.beginPath();for(let k=0;k<7;k++){const ya=gy-k*thh/7,yb=gy-(k+1)*thh/7,wa=tw/2-(tw/2-tw*.12)*k/7,wb=tw/2-(tw/2-tw*.12)*(k+1)/7;c.moveTo(tx-wa,ya);c.lineTo(tx+wb,yb);c.moveTo(tx+wa,ya);c.lineTo(tx-wb,yb)}c.stroke();c.lineWidth=2;c.beginPath();c.moveTo(tx-tw*.8,arm);c.lineTo(tx+tw*.8,arm);c.stroke();tops.push([tx,arm])}
+  // cables
+  const col=hf<.5?mix("#2b2f36",K.copper,hf*2):mix(K.copper,"#d23a1e",(hf-.5)*2);const sag=H*.05;
+  for(const off of [-1,1]){const P=[[up[0]+off*6,up[1]]].concat(tops.map(t=>[t[0]+off*tw*.72,t[1]])).concat([[dn[0]+off*6,dn[1]]]);const pts=[];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];for(let k=0;k<=24;k++){const u=k/24;pts.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u+sag*4*u*(1-u)])}}
+    if(hf>.02){c.strokeStyle=col;c.globalAlpha=.25*hf+.05;c.lineWidth=9;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.globalAlpha=1}
+    c.strokeStyle=col;c.lineWidth=2.6;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
+    const seglen=[0];for(let i=1;i<pts.length;i++)seglen.push(seglen[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const Ltot=seglen[seglen.length-1],gapd=24;c.fillStyle=K.blue;
+    for(let d=(X.flow%gapd);d<Ltot;d+=gapd){let j=1;while(j<seglen.length&&seglen[j]<d)j++;if(j>=seglen.length)break;const u=(d-seglen[j-1])/Math.max(1e-6,seglen[j]-seglen[j-1]);const px=pts[j-1][0]+(pts[j][0]-pts[j-1][0])*u,py=pts[j-1][1]+(pts[j][1]-pts[j-1][1])*u;c.beginPath();c.arc(px,py,2.8,0,TAU);c.fill()}}
+  X.flow+=dt*(25+190*Math.min(1,x.I/2500));
+  // city
+  const bx0=W*.85,bw=(W-bx0-6)/4,hs=[.20,.30,.24,.34],lit=Math.round(x.eff/100*24);let wi=0;for(let b=0;b<4;b++){const h=H*hs[b],xx=bx0+b*bw;c.fillStyle=b%2?K.blueD:"#3b2a1d";c.fillRect(xx+1,gy-h,bw-2,h);const cols=2,rows=Math.max(3,Math.floor(h/16));for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){const on=((wi*7)%24)<lit;wi++;c.fillStyle=on?K.lamp:"#4b5563";c.fillRect(xx+4+q*(bw-6)/2,gy-h+6+r*(h-8)/rows,Math.max(3,(bw-14)/2),Math.max(3,(h-8)/rows-5))}}
+  txt(c,"Kota",bx0+bw*2,gy+16,{a:"center",col:"#fff",halo:false,w:700});
+  txt(c,"V = "+X.v+" kV",14,20,{w:700});txt(c,"I = "+nf(x.I,0)+" A",14,40,{w:700,col:K.blueD});txt(c,"P loss = "+(x.ok?auto(x.loss/1e6):"≥ "+nf(X.p,0))+" MW",14,60,{w:700,col:hf>.3?"#a32a12":K.brown});txt(c,"η = "+nf(x.eff,1)+"%",14,80,{w:700,col:K.blue});if(!x.ok)txt(c,"Rugi daya ≥ daya kirim: tidak ada daya sampai ke kota",W/2,H-14,{a:"center",col:"#fff",halo:false,w:700})}
+
+/* ---------- tabs, lock, teacher ---------- */
+function renderTabs(){let n=0;for(let i=1;i<=3;i++)if(isOpen(i))n++;$$(".tab").forEach(b=>{const i=+b.dataset.tab;b.classList.toggle("locked",!isOpen(i));b.setAttribute("aria-selected",String(i===cur));b.title=isOpen(i)?"":"Dikunci guru"});$("#count").textContent=role==="guru"?"Untuk siswa: "+n+"/3 terbuka":n+" dari 3 dibuka guru";$("#peek").innerHTML=[1,2,3].map(i=>"<div><b>"+i+" · "+esc(NAMES[i])+"</b><span class=\""+(isOpen(i)?"on\">Terbuka":"off\">Terkunci")+"</span></div>").join("")}
+function show(i){cur=i;renderTabs();const g=role==="guru",can=isOpen(i)||g;$$(".lab").forEach(s=>s.hidden=!(can&&+s.dataset.lab===i));$("#lockview").hidden=can;$("#lockTitle").textContent="Praktikum "+i+" · "+NAMES[i]+" masih dikunci guru";$("#ownerNote").hidden=!(g&&!isOpen(i));changed();requestAnimationFrame(()=>{gChart();tChart();xChart()})}
+function firstTab(){if(isOpen(cur)||role==="guru")return cur;for(let i=1;i<=3;i++)if(isOpen(i))return i;return 1}
+function renderAuth(){const pick=!accessKnown?"mWait":(HOSTED&&!isOwner)?"mStudent":"mLogin";["mWait","mStudent","mLogin"].forEach(k=>$("#"+k).hidden=k!==pick);$("#loginStatus").textContent="";$("#pwIn").value="";if(pick==="mLogin")setTimeout(()=>$("#pwIn").focus(),30)}
+function renderTeacher(){for(let i=1;i<=3;i++){$("#m"+i).checked=isOpen(i);const st=$("#st"+i);st.textContent=isOpen(i)?"Saat ini terbuka untuk siswa":"Saat ini terkunci untuk siswa";st.className="st "+(isOpen(i)?"on":"off")}$("#mNoArt").hidden=!!art||!HOSTED;$("#mGh").hidden=HOSTED;$("#pwDefault").hidden=hasPw();if(!hasPw())$("#chgBox").open=true;$("#mStatus").textContent=pendingMsg;pendingMsg=""}
+const DIRTY="Ada perubahan yang belum diterapkan.";
+function dirty(){const d=[1,2,3].some(i=>$("#m"+i).checked!==isOpen(i)),st=$("#mStatus");if(d)st.textContent=DIRTY;else if(st.textContent===DIRTY)st.textContent=""}
+function render(){const inApp=role==="siswa"||role==="guru";$("#roleScreen").hidden=inApp;$("#roleChoices").hidden=role==="auth";$("#peek").hidden=role==="auth";$("#peekh").hidden=role==="auth";renderTabs();$("#auth").hidden=role!=="auth";$("#tabs").hidden=!inApp;$("#count").hidden=!inApp;$("#roleBtn").hidden=role!=="siswa";$("#roleBadge").hidden=role!=="guru";$(".bar").classList.toggle("guru",role==="guru");$("#tpanel").hidden=role!=="guru";if(role==="auth")renderAuth();if(role==="guru")renderTeacher();if(inApp)show(firstTab());else{$$(".lab").forEach(x=>x.hidden=true);$("#lockview").hidden=true;$("#ownerNote").hidden=true}}
+function setRole(r){role=r;if(r!=="guru")teacherOK=false;try{if(r==="siswa")localStorage.setItem("tp3role","siswa");else if(r===null)localStorage.removeItem("tp3role")}catch(e){}render();scrollTo(0,0)}
+function buildDoc(state){const css=$("#css").textContent,ui=$("#ui").innerHTML,js=$("#app").textContent,json=JSON.stringify(state).replace(/</g,"\\u003c");
+  return '<!DOCTYPE html>\n<html lang="id">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Lab Virtual Fisika XII — TP 3</title>\n<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">\n<style id="css">'+css+'</style>\n</head>\n<body>\n<template id="ui">'+ui+'</template>\n<div id="root"></div>\n<script type="application/json" id="state">'+json+'<\/script>\n<script id="app">'+js+'<\/script>\n</body>\n</html>\n'}
+function aDown(name,text){const u=URL.createObjectURL(new Blob([text],{type:"text/html"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function save(state,el,ok){if(!art){if(HOSTED){el.textContent="Penyimpanan bersama tidak tersedia di tampilan ini. Buka dari claude.ai dengan akun guru.";return false}try{aDown("index.html",buildDoc(state));STATE.open=state.open;STATE.pw=state.pw;STATE.rev=state.rev;renderTabs();if(role==="guru"){renderTeacher();show(cur)}el.textContent=ok+" File index.html baru sudah diunduh. Unggah ke repositori GitHub untuk menggantikan index.html lama (Add file → Upload files → Commit). Siswa melihat perubahan 1–2 menit setelah GitHub Pages diperbarui.";return true}catch(e){el.textContent="Gagal menyiapkan file. Coba lagi.";return false}}el.textContent="Menyimpan…";pendingMsg=ok;try{const r=await art.publish(buildDoc(state));if(r&&r.ok===false)throw r;STATE.open=state.open;STATE.pw=state.pw;STATE.rev=state.rev;renderTabs();if(role==="guru"){renderTeacher();show(cur)}el.textContent=ok;return true}catch(e){pendingMsg="";const code=String((e&&(e.code||e.error||e.message||e.name))||"");el.textContent=/conflict/i.test(code)?"Halaman baru saja berubah. Tutup panel lalu coba lagi.":/not_granted|not_writer/i.test(code)?"Akun ini tidak punya izin menyimpan.":"Gagal menyimpan. Coba lagi.";return false}}
+async function apply(){const open={1:$("#m1").checked,2:$("#m2").checked,3:$("#m3").checked};$("#mApply").disabled=true;await save({open,rev:(STATE.rev||1)+1,pw:STATE.pw||null},$("#mStatus"),"Tersimpan dan diterapkan ke semua siswa.");$("#mApply").disabled=false}
+function pwCheck(a,b,st){if(a.length<6){st.textContent="Kata sandi minimal 6 karakter.";return false}if(a!==b){st.textContent="Kedua kata sandi tidak sama.";return false}if(!cryptoOK()){st.textContent="Peramban ini tidak mendukung penyimpanan kata sandi yang aman.";return false}return true}
+async function changePw(e){e.preventDefault();const st=$("#chgStatus");if(!pwCheck($("#pwN1").value.trim(),$("#pwN2").value.trim(),st))return;st.textContent="Menyiapkan…";const pw=await makePw($("#pwN1").value.trim());const ok=await save({open:curOpen(),rev:(STATE.rev||1)+1,pw},st,"Kata sandi baru tersimpan. Mulai sekarang gunakan kata sandi ini untuk masuk mode guru.");if(ok){$("#pwN1").value="";$("#pwN2").value="";$("#chgStatus").textContent="Kata sandi baru tersimpan. Mulai sekarang gunakan kata sandi ini untuk masuk mode guru."}}
+async function login(e){e.preventDefault();const st=$("#loginStatus"),now=Date.now();if(now<waitUntil){st.textContent="Tunggu "+Math.ceil((waitUntil-now)/1000)+" detik sebelum mencoba lagi.";return}if(!cryptoOK()){st.textContent="Peramban ini tidak mendukung pemeriksaan kata sandi.";return}st.textContent="Memeriksa…";const rec=pwRec();const h=await derive($("#pwIn").value.trim(),rec.salt,rec.it||150000);if(h===rec.hash){teacherOK=true;fails=0;role="guru";render()}else{fails++;waitUntil=Date.now()+Math.min(30000,1000*Math.pow(2,fails-1));$("#pwIn").value="";st.textContent="Kata sandi salah."+(fails>1?" Tunggu "+Math.round(Math.min(30000,1000*Math.pow(2,fails-1))/1000)+" detik sebelum mencoba lagi.":"")}}
+
+/* ---------- boot ---------- */
+function start(saved){
+  let s=saved&&Object.keys(saved).length?saved:null;if(s){teacherOK=!!s.gu;pendingMsg=typeof s.pm==="string"?s.pm:"";role=s.role==="guru"&&teacherOK?"guru":s.role==="siswa"?"siswa":null}else{try{role=localStorage.getItem("tp3role")==="siswa"?"siswa":null}catch(e){role=null}}if(!s){try{s=JSON.parse(localStorage.getItem("tp3lab_v2")||"null")}catch(e){s=null}}restore(s);
+  $("#root").appendChild($("#ui").content.cloneNode(true));
+  bind("g_rpm",G,"rpm",v=>v+" rpm");bind("g_N",G,"N",v=>String(v));bind("g_B",G,"B",v=>nf(v,2)+" T");
+  seg($("#g_mode"),G.mode,v=>{G.mode=v;changed()});seg($("#g_slow"),G.slow,v=>{G.slow=+v;changed()});
+  bind("t_vp",T,"vp",v=>v+" V");bind("t_f",T,"f",v=>v+" Hz");bind("t_np",T,"np",v=>String(v));bind("t_ns",T,"ns",v=>String(v));bind("t_r",T,"r",v=>v+" Ω");bind("t_eff",T,"eff",v=>v+" %");
+  seg($("#t_src"),T.src,v=>{T.src=v;T.sw=false;T.phi=0;T.roll=[];changed()});$("#t_sw").onclick=()=>{T.sw=!T.sw;changed()};
+  bind("x_p",X,"p",v=>v+" MW");bind("x_r",X,"r",v=>v+" Ω");bind("x_v",X,"v",v=>v+" kV");
+  seg($("#x_pre"),"",v=>{X.v=+v;$("#x_v").value=X.v;$("#x_v_o").textContent=X.v+" kV";changed()});
+  $("#g_x").value=G.xk;$("#g_x").onchange=e=>{G.xk=e.target.value;gChart();changed()};$("#x_x").value=X.xk;$("#x_x").onchange=e=>{X.xk=e.target.value;xChart();changed()};
+  const g=gV();$("#g_log").onclick=()=>{const v=gV();G.data.push({f:v.f,N:G.N,B:G.B,em:v.em,vr:v.vr});gChart();changed()};$("#g_undo").onclick=()=>{G.data.pop();gChart();changed()};$("#g_clr").onclick=()=>{G.data=[];gChart();changed()};$("#g_copy").onclick=e=>copyTable(e.target,["f (Hz)","N","B (T)","emaks (V)","Vrms (V)"],G.data,gCols);
+  $("#t_log").onclick=()=>{const v=tV();if(!v.ac){$("#t_msg").innerHTML="Sumber DC menghasilkan <b>Vs = 0</b> saat saklar diam. Pilih sumber AC untuk mencatat data.";return}T.data.push({np:T.np,ns:T.ns,ratio:v.ratio,vp:T.vp,vs:v.vs,is:v.is,ip:v.ip});$("#t_msg").innerHTML="Pakai sumber AC, ubah Ns atau Np, lalu tekan <b>Catat data</b>.";tChart();changed()};$("#t_undo").onclick=()=>{T.data.pop();tChart();changed()};$("#t_clr").onclick=()=>{T.data=[];tChart();changed()};$("#t_copy").onclick=e=>copyTable(e.target,["Np","Ns","Ns/Np","Vp (V)","Vs (V)","Vs/Vp","Is (A)","Ip (A)"],T.data,tCols);
+  $("#x_log").onclick=()=>{const v=xV();X.data.push({v:X.v,p:X.p,r:X.r,I:v.I,loss:v.loss,rec:v.rec,eff:v.eff});xChart();changed()};$("#x_undo").onclick=()=>{X.data.pop();xChart();changed()};$("#x_clr").onclick=()=>{X.data=[];xChart();changed()};$("#x_copy").onclick=e=>copyTable(e.target,["V (kV)","I (A)","Ploss (MW)","Pterima (MW)","eta (%)"],X.data,xCols);
+  $$(".play").forEach(b=>{b.textContent=playing?"Jeda animasi":"Putar animasi";b.onclick=()=>{playing=!playing;$$(".play").forEach(x=>x.textContent=playing?"Jeda animasi":"Putar animasi")}});
+  $$(".tab").forEach(b=>b.onclick=()=>show(+b.dataset.tab));
+  $("#pickSiswa").onclick=()=>setRole("siswa");$("#pickGuru").onclick=()=>{role="auth";render()};$("#authBack").onclick=()=>setRole(null);$("#roleBtn").onclick=()=>setRole(null);$("#toSiswa").onclick=()=>setRole("siswa");[1,2,3].forEach(i=>$("#m"+i).addEventListener("change",dirty));
+  $$("[data-preset]").forEach(b=>b.onclick=()=>{const n=+b.dataset.preset;for(let i=1;i<=3;i++)$("#m"+i).checked=i<=n;dirty()});$("#mApply").onclick=apply;$("#mLogin").addEventListener("submit",login);$("#mChange").addEventListener("submit",changePw);
+  const ro=new ResizeObserver(()=>{gChart();tChart();xChart()});$$(".chartfig").forEach(f=>ro.observe(f));
+  try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>Object.assign(collect(),{gu:teacherOK,role:role,pm:pendingMsg}))}catch(e){}
+  refresh();render();
+  let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000)*(playing?1:0);last=now;try{if(cur===1)drawGen(dt);else if(cur===2)drawTrafo(dt);else drawTrans(dt)}catch(e){}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+  (async()=>{const C=window.claude;if(C&&C.use){HOSTED=true;try{const u=await C.use("user");if(u&&u.isOwner)isOwner=!!(await u.isOwner())}catch(e){}try{art=await C.use("artifact")}catch(e){art=null}}accessKnown=true;if(role==="guru"&&HOSTED&&!isOwner){role=null;teacherOK=false}render()})();
+}
+const HOT=window.claude&&window.claude.hot;
+if(HOT&&HOT.ready)HOT.ready(d=>start(d||{}));else start((HOT&&HOT.data)||{});
+}
+</script>
+</body>
+</html>
